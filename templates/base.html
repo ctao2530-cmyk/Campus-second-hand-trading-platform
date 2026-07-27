@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}校园二手交易平台{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <div class="top-strip">
+        <div class="container d-flex justify-content-between align-items-center gap-3 top-strip-inner">
+            <span>仅限校内同学使用，建议在公共区域当面交易。</span>
+            <span class="d-none d-md-inline">未主动咨询前不会公开联系方式。</span>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top campus-navbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">校园二手交易</a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">商品广场</a></li>
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'my_favorites' %}">我的收藏</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link d-inline-flex align-items-center gap-2" href="{% url 'my_inquiries' %}">
+                            <span>我的咨询</span>
+                            {% if unread_inquiry_count %}
+                            <span class="nav-reminder-badge">{{ unread_inquiry_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'my_trades' %}">交易记录</a></li>
+                    {% endif %}
+                </ul>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    {% if request.user.is_authenticated %}
+                    <a class="btn btn-outline-secondary rounded-pill px-3" href="{% url 'my_products' %}">我的发布</a>
+                    <a class="btn btn-link text-decoration-none nav-action" href="{% url 'profile' %}">{{ request.user.first_name|default:request.user.username }}</a>
+                    <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'edit_profile' %}">编辑资料</a>
+                    <a class="btn btn-primary rounded-pill px-3" href="{% url 'product_create' %}">发布商品</a>
+                    <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'logout' %}">退出登录</a>
+                    {% else %}
+                    <a class="btn btn-link text-decoration-none nav-action" href="{% url 'login' %}">登录</a>
+                    <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'register' %}">注册</a>
+                    <a class="btn btn-primary rounded-pill px-3" href="{% url 'login' %}">立即发布</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show campus-alert" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="campus-footer py-4 border-top bg-white">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 text-muted small">
+            <span>校园二手交易平台让同学之间的闲置流转更简单、更安心。</span>
+            <span>请优先选择校内公共区域见面，并当面确认商品情况后再完成交易。</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+</body>
+</html>

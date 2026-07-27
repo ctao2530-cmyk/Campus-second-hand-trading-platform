@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}我的好友 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">状态设置</p>
+                        <h1 class="h4 mb-0">好友与在线状态</h1>
+                    </div>
+                    <div class="empty-state mb-3">
+                        当前状态：<strong>{{ profile.presence_label }}</strong><br>
+                        我的用户 ID：<strong>{{ profile.public_user_id }}</strong>
+                    </div>
+                    <form method="post" action="{% url 'toggle_hidden_mode' %}" class="mb-4">
+                        {% csrf_token %}
+                        <div class="form-check form-switch">
+                            {{ hidden_form.is_hidden }}
+                            <label class="form-check-label ms-2" for="{{ hidden_form.is_hidden.id_for_label }}">开启隐身模式</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 mt-3">保存状态</button>
+                    </form>
+
+                    <form method="post" action="{% url 'send_friend_request' %}" novalidate>
+                        {% csrf_token %}
+                        <label class="form-label" for="{{ request_form.public_user_id.id_for_label }}">{{ request_form.public_user_id.label }}</label>
+                        {{ request_form.public_user_id }}
+                        <div class="form-text">{{ request_form.public_user_id.help_text }}</div>
+                        {% for error in request_form.public_user_id.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-outline-primary rounded-pill w-100 mt-3">通过 ID 发送好友申请</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">好友列表</p>
+                        <h2 class="h4 mb-0">我的好友</h2>
+                    </div>
+                    {% if friend_cards %}
+                    <div class="dashboard-list">
+                        {% for item in friend_cards %}
+                        <div class="dashboard-item align-items-start">
+                            <div>
+                                <strong>{{ item.user.first_name|default:item.user.username }}</strong>
+                                <div class="text-muted small">@{{ item.user.username }}</div>
+                                <div class="text-muted small">用户 ID：{{ item.user.profile.public_user_id }}</div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="status-mini {% if item.presence_label == '在线' %}presence-online{% endif %}">
+                                    {{ item.presence_label }}
+                                </span>
+                                <form method="post" action="{% url 'remove_friend' item.friendship_id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">删除好友</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">你还没有好友，可以让对方把用户 ID 发给你后再添加。</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">待处理申请</p>
+                        <h2 class="h4 mb-0">别人发给你的好友请求</h2>
+                    </div>
+                    {% if pending_received %}
+                    <div class="dashboard-list">
+                        {% for friendship in pending_received %}
+                        <div class="dashboard-item align-items-start">
+                            <div>
+                                <strong>{{ friendship.requester.first_name|default:friendship.requester.username }}</strong>
+                                <div class="text-muted small">@{{ friendship.requester.username }}</div>
+                                <div class="text-muted small">用户 ID：{{ friendship.requester.profile.public_user_id }}</div>
+                            </div>
+                            <div class="d-flex flex-column gap-2">
+                                <form method="post" action="{% url 'accept_friend_request' friendship.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill">接受</button>
+                                </form>
+                                <form method="post" action="{% url 'decline_friend_request' friendship.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">拒绝</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">暂时没有待处理的好友申请。</div>
+                    {% endif %}
+
+                    <div class="section-heading mt-4 mb-3">
+                        <p class="eyebrow mb-2">我已发出</p>
+                        <h3 class="h5 mb-0">等待对方确认</h3>
+                    </div>
+                    {% if pending_sent %}
+                    <div class="dashboard-list">
+                        {% for friendship in pending_sent %}
+                        <div class="dashboard-item">
+                            <div>
+                                <strong>{{ friendship.addressee.first_name|default:friendship.addressee.username }}</strong>
+                                <div class="text-muted small">@{{ friendship.addressee.username }}</div>
+                                <div class="text-muted small">用户 ID：{{ friendship.addressee.profile.public_user_id }}</div>
+                            </div>
+                            <span class="status-mini">待确认</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">你还没有发出待确认的好友申请。</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

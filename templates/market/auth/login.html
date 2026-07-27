@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+
+{% block title %}登录 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5 auth-page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-xl-5">
+                <div class="auth-card">
+                    <div class="mb-4">
+                        <p class="eyebrow mb-2">欢迎回来</p>
+                        <h1 class="h3 mb-2">登录你的账号</h1>
+                        <p class="text-muted mb-0">登录后可以查看个人中心、我的发布、收藏、咨询和交易记录。</p>
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                        <div class="text-danger small mb-3">{{ error }}</div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">立即登录</button>
+                    </form>
+                    <p class="text-muted small mt-4 mb-0">还没有账号？<a href="{% url 'register' %}">去注册</a>。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

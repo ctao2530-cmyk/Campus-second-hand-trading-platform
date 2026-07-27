@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}发布管理 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="eyebrow mb-2">卖家中心</p>
+                <h1 class="h2 mb-0">我发布的商品</h1>
+            </div>
+            <a href="{% url 'product_create' %}" class="btn btn-primary rounded-pill px-4">继续发布商品</a>
+        </div>
+
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-md-6 col-xl-4">
+                <article class="product-card h-100">
+                    <div class="product-cover">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.card_display_title }}" class="cover-image">
+                        {% else %}
+                        <img src="{% static 'img/product-placeholder.svg' %}" alt="暂无图片" class="cover-image">
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <span class="product-tag">{{ product.category.name }}</span>
+                            <span class="status-pill">{{ product.get_status_display }}</span>
+                        </div>
+                        <h2 class="h5 mb-3">{{ product.card_display_title }}</h2>
+                        <p class="price-label mb-3">¥{{ product.price }}</p>
+                        <div class="meta-grid text-muted small">
+                            <span>分类：{{ product.category.name }}</span>
+                            <span>成色：{{ product.card_condition_label }}</span>
+                            <span>地点：{{ product.detail_trade_location }}</span>
+                            <span>浏览量：{{ product.view_count }}</span>
+                            <span>发布时间：{{ product.created_at|date:"Y-m-d H:i" }}</span>
+                            <span>状态：{{ product.get_status_display }}</span>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap mt-4">
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary rounded-pill">查看</a>
+                            <a href="{% url 'product_update' product.id %}" class="btn btn-outline-secondary rounded-pill">编辑</a>
+                            <form method="post" action="{% url 'toggle_product_listing' product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-light rounded-pill">
+                                    {% if product.status == "offline" %}重新上架{% else %}下架商品{% endif %}
+                                </button>
+                            </form>
+                            <a href="{% url 'product_delete' product.id %}" class="btn btn-outline-danger rounded-pill">删除</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">你还没有发布任何商品。</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

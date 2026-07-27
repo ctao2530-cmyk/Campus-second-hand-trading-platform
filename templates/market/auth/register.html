@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+
+{% block title %}注册 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-xl-6">
+                <div class="auth-card">
+                    <div class="mb-4">
+                        <p class="eyebrow mb-2">创建账号</p>
+                        <h1 class="h3 mb-2">加入校园二手交易平台</h1>
+                        <p class="text-muted mb-0">注册后即可发布商品、收藏心仪物品，并管理你的校园交易资料。</p>
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                        <div class="text-danger small mb-3">{{ error }}</div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">立即注册</button>
+                    </form>
+                    <p class="text-muted small mt-4 mb-0">已经有账号了？<a href="{% url 'login' %}">去登录</a>。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

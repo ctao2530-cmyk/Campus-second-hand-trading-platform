@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}商品广场 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="eyebrow mb-2">商品广场</p>
+                <h1 class="h2 mb-0">校内二手商品列表</h1>
+            </div>
+            <a href="{% url 'product_create' %}" class="btn btn-primary rounded-pill px-4">发布商品</a>
+        </div>
+
+        <div class="filter-panel mb-4">
+            <form method="get" class="row g-3">
+                <div class="col-lg-4">
+                    <label class="form-label" for="id_keyword">关键词</label>
+                    <input id="id_keyword" type="text" name="keyword" value="{{ current_filters.keyword }}" class="form-control" placeholder="搜索标题、描述或交易地点">
+                </div>
+                <div class="col-lg-4">
+                    <label class="form-label" for="id_category">分类</label>
+                    <select id="id_category" name="category" class="form-select">
+                        <option value="">全部分类</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if current_filters.category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-4">
+                    <label class="form-label" for="id_sort">排序方式</label>
+                    <select id="id_sort" name="sort" class="form-select">
+                        <option value="latest" {% if current_filters.sort == "latest" %}selected{% endif %}>最新发布</option>
+                        <option value="price_asc" {% if current_filters.sort == "price_asc" %}selected{% endif %}>价格升序</option>
+                        <option value="price_desc" {% if current_filters.sort == "price_desc" %}selected{% endif %}>价格降序</option>
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="id_min_price">最低价格</label>
+                    <input id="id_min_price" type="number" step="0.01" name="min_price" value="{{ current_filters.min_price }}" class="form-control" placeholder="0">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="id_max_price">最高价格</label>
+                    <input id="id_max_price" type="number" step="0.01" name="max_price" value="{{ current_filters.max_price }}" class="form-control" placeholder="9999">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="id_status">商品状态</label>
+                    <select id="id_status" name="status" class="form-select">
+                        <option value="">全部状态</option>
+                        {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3 d-flex align-items-end gap-3 flex-wrap">
+                    <button type="submit" class="btn btn-primary px-4">应用筛选</button>
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4">清空筛选</a>
+                </div>
+            </form>
+        </div>
+
+        {% if active_filters %}
+        <div class="active-filters mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted small">当前筛选：</span>
+                {% for label, value in active_filters %}
+                <span class="filter-chip">{{ label }}：{{ value }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            {% for product in page_obj %}
+            <div class="col-md-6 col-xl-4">
+                <article class="product-card h-100">
+                    <div class="product-cover">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.card_display_title }}" class="cover-image">
+                        {% else %}
+                        <img src="{% static 'img/product-placeholder.svg' %}" alt="暂无图片" class="cover-image">
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <span class="product-tag">{{ product.category.name }}</span>
+                            <span class="status-pill">{{ product.get_status_display }}</span>
+                        </div>
+                        <h2 class="h5 mb-3">{{ product.card_display_title }}</h2>
+                        <p class="price-label mb-3">¥{{ product.price }}</p>
+                        <div class="meta-grid text-muted small">
+                            <span>分类：{{ product.category.name }}</span>
+                            <span>成色：{{ product.card_condition_label }}</span>
+                            <span>地点：{{ product.detail_trade_location }}</span>
+                            <span>卖家：{{ product.card_seller_name }}</span>
+                            <span>发布时间：{{ product.created_at|date:"Y-m-d H:i" }}</span>
+                            <span>浏览量：{{ product.view_count }}</span>
+                        </div>
+                        <div class="card-actions mt-4">
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary rounded-pill">查看详情</a>
+                            {% if request.user.is_authenticated and request.user == product.seller %}
+                            <a href="{% url 'product_update' product.id %}" class="btn btn-light rounded-pill">编辑</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">暂未找到符合当前条件的商品，可以试试调整关键词或清空筛选。</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{{ page_query }}">上一页</a>
+                </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{{ page_query }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

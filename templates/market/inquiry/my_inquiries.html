@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}我的咨询 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">我发起的私信</p>
+                        <h1 class="h4 mb-0">发送给卖家的会话</h1>
+                    </div>
+                    {% if sent_inquiries %}
+                    <div class="dashboard-list">
+                        {% for inquiry in sent_inquiries %}
+                        <div class="dashboard-item align-items-start">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <strong>{{ inquiry.product.card_display_title|default:inquiry.product.title }}</strong>
+                                    {% if inquiry.id in sent_unread_ids %}
+                                    <span class="inline-reminder-badge">新消息</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-muted small">卖家：{{ inquiry.seller.first_name|default:inquiry.seller.username }} | {{ inquiry.updated_at|date:"Y-m-d H:i" }}</div>
+                                <div class="text-muted small mt-1">
+                                    {% if inquiry.messages.last %}
+                                        {{ inquiry.messages.last.content|truncatechars:48 }}
+                                    {% else %}
+                                        {{ inquiry.message|truncatechars:48 }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="status-mini">{{ inquiry.get_status_display }}</span>
+                                <a href="{% url 'inquiry_chat' inquiry.id %}" class="btn btn-sm btn-outline-primary rounded-pill">进入聊天</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">你还没有发起任何私信。</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">我收到的私信</p>
+                        <h2 class="h4 mb-0">买家发给你的对话</h2>
+                    </div>
+                    {% if received_inquiries %}
+                    <div class="dashboard-list">
+                        {% for inquiry in received_inquiries %}
+                        <div class="dashboard-item align-items-start">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <strong>{{ inquiry.product.card_display_title|default:inquiry.product.title }}</strong>
+                                    {% if inquiry.id in received_unread_ids %}
+                                    <span class="inline-reminder-badge">新消息</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-muted small">买家：{{ inquiry.buyer.first_name|default:inquiry.buyer.username }} | {{ inquiry.updated_at|date:"Y-m-d H:i" }}</div>
+                                <div class="text-muted small mt-1">
+                                    {% if inquiry.messages.last %}
+                                        {{ inquiry.messages.last.content|truncatechars:48 }}
+                                    {% else %}
+                                        {{ inquiry.message|truncatechars:48 }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="status-mini">{{ inquiry.get_status_display }}</span>
+                                <a href="{% url 'inquiry_chat' inquiry.id %}" class="btn btn-sm btn-outline-primary rounded-pill">进入聊天</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">暂时还没有同学给你发送私信。</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

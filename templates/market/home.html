@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}首页 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5 py-lg-6">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="badge rounded-pill hero-badge mb-3">面向校园内部同学的闲置交易平台</span>
+                <h1 class="display-5 fw-bold mb-3">让校内闲置更快流转，让当面交易更安心</h1>
+                <p class="lead text-secondary mb-4">
+                    你可以在这里发布真实闲置、搜索校内好物、收藏心仪商品，并通过站内咨询与交易记录完成完整的校园二手交易流程。
+                </p>
+                <form action="{% url 'product_list' %}" method="get" class="hero-search card border-0 shadow-sm p-3 p-md-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-7">
+                            <label for="keyword" class="form-label text-muted small">搜索想要的商品</label>
+                            <input id="keyword" name="keyword" type="text" class="form-control form-control-lg" placeholder="例如：教材、自行车、耳机、显示器">
+                        </div>
+                        <div class="col-md-5 d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">立即搜索</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {% for category in categories %}
+                    <span class="category-chip">{{ category.name }}</span>
+                    {% empty %}
+                    <span class="category-chip">更多分类即将上线</span>
+                    {% endfor %}
+                </div>
+                <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'product_create' %}" class="btn btn-primary btn-lg rounded-pill px-4">发布商品</a>
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">逛逛商品</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-panel p-4 p-lg-5">
+                    <div class="hero-stats row g-3">
+                        <div class="col-6">
+                            <div class="info-card">
+                                <div class="info-label">最新商品</div>
+                                <div class="info-value">{{ featured_products|length }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="info-card">
+                                <div class="info-label">热门分类</div>
+                                <div class="info-value">{{ categories|length }}</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="safe-card safe-accent">
+                                <h2 class="h5 mb-3">校内交易提醒</h2>
+                                <div class="mini-feature-grid">
+                                    <span>优先公共区域见面</span>
+                                    <span>先核对成色与配件</span>
+                                    <span>先站内咨询再交换联系方式</span>
+                                    <span>交易记录清晰可追踪</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="safe-card">
+                                <h2 class="h5 mb-3">这个平台能帮你做什么</h2>
+                                <ul class="mb-0 ps-3">
+                                    <li>快速发布宿舍闲置、教材资料、数码设备等二手商品。</li>
+                                    <li>按关键词、分类、价格和状态筛选校内真实商品。</li>
+                                    <li>通过收藏、私信咨询和交易记录完成完整成交流程。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="section-heading d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <p class="eyebrow mb-2">最新发布</p>
+                <h2 class="h3 mb-0">刚刚上架的校园好物</h2>
+            </div>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary rounded-pill px-3">查看全部</a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-6 col-xl-4">
+                <article class="product-card h-100">
+                    <div class="product-cover">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.card_display_title }}" class="cover-image">
+                        {% else %}
+                        <img src="{% static 'img/product-placeholder.svg' %}" alt="暂无图片" class="cover-image">
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <span class="product-tag">{{ product.category.name }}</span>
+                            <span class="status-pill">{{ product.get_status_display }}</span>
+                        </div>
+                        <h3 class="h5 mb-3">{{ product.card_display_title }}</h3>
+                        <p class="price-label mb-3">¥{{ product.price }}</p>
+                        <div class="meta-grid text-muted small">
+                            <span>分类：{{ product.category.name }}</span>
+                            <span>成色：{{ product.card_condition_label }}</span>
+                            <span>地点：{{ product.detail_trade_location }}</span>
+                            <span>卖家：{{ product.card_seller_name }}</span>
+                            <span>发布时间：{{ product.created_at|date:"Y-m-d H:i" }}</span>
+                            <span>浏览量：{{ product.view_count }}</span>
+                        </div>
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary rounded-pill mt-4">查看详情</a>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">暂时还没有商品发布，成为第一个上架闲置的同学吧。</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

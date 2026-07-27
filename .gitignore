@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.sqlite3-journal
+*.log
+.DS_Store
+Thumbs.db
+
+staticfiles/
+.pytest_cache/
+.mypy_cache/
+
+db.backup.before_cleanup.sqlite3
+
+media/avatars/
+media/products/generated/

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}私信会话 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="chat-app-shell">
+            <div class="chat-main-panel">
+                <div class="chat-topbar-clean">
+                    <div>
+                        <div class="chat-clean-title">{{ chat_title }}</div>
+                        <div class="chat-clean-subtitle">
+                            正在与 {{ primary_other_user.first_name|default:primary_other_user.username }} 沟通商品交易细节
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'product_detail' inquiry.product.id %}" class="btn btn-sm btn-outline-primary rounded-pill">查看商品</a>
+                        <a href="{% url 'my_inquiries' %}" class="btn btn-sm btn-outline-secondary rounded-pill">返回会话列表</a>
+                    </div>
+                </div>
+
+                <div class="chat-thread-clean">
+                    {% for item in conversation_messages %}
+                    <div class="chat-message-row {% if item.sender == request.user %}chat-message-row-self{% endif %}">
+                        {% if item.sender != request.user %}
+                        <div class="chat-avatar-clean">{{ item.sender.username|slice:":1"|upper }}</div>
+                        {% endif %}
+                        <div class="chat-message-stack-clean {% if item.sender == request.user %}chat-message-stack-clean-self{% endif %}">
+                            <div class="chat-message-head">
+                                <span class="fw-semibold">{{ item.sender.first_name|default:item.sender.username }}</span>
+                                {% if item.sender == inquiry.seller %}
+                                <span class="chat-role-badge">卖家</span>
+                                {% elif item.sender == inquiry.buyer %}
+                                <span class="chat-role-badge buyer-role">买家</span>
+                                {% endif %}
+                            </div>
+                            <div class="chat-bubble-clean {% if item.sender == request.user %}chat-bubble-clean-self{% else %}chat-bubble-clean-other{% endif %}">
+                                {{ item.content|linebreaksbr }}
+                            </div>
+                            <div class="chat-time-clean">{{ item.created_at|date:"Y-m-d H:i" }}</div>
+                        </div>
+                        {% if item.sender == request.user %}
+                        <div class="chat-avatar-clean chat-avatar-clean-self">{{ request.user.username|slice:":1"|upper }}</div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">当前还没有聊天记录。</div>
+                    {% endfor %}
+                </div>
+
+                <form method="post" action="{% url 'send_inquiry_message' inquiry.id %}" class="chat-composer-clean" novalidate>
+                    {% csrf_token %}
+                    <label class="form-label" for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+                    {{ form.content }}
+                    {% for error in form.content.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <a href="{% url 'product_detail' inquiry.product.id %}" class="btn btn-outline-secondary rounded-pill px-4">关闭</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">发送消息</button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="chat-side-panel">
+                <div class="chat-side-card">
+                    <div class="qq-sidebar-heading">
+                        <span>商品信息</span>
+                    </div>
+                    <div class="qq-product-card">
+                        {% if inquiry.product.image %}
+                        <img src="{{ inquiry.product.image.url }}" alt="{{ inquiry.product.card_display_title }}" class="qq-product-thumb">
+                        {% else %}
+                        <img src="{% static 'img/product-placeholder.svg' %}" alt="暂无图片" class="qq-product-thumb">
+                        {% endif %}
+                        <div>
+                            <div class="fw-semibold">{{ inquiry.product.card_display_title }}</div>
+                            <div class="text-muted small mt-1">¥{{ inquiry.product.price }} · {{ inquiry.product.get_status_display }}</div>
+                            <div class="text-muted small">{{ inquiry.product.detail_trade_location }}</div>
+                            <a href="{% url 'product_detail' inquiry.product.id %}" class="btn btn-sm btn-outline-primary rounded-pill mt-3">查看商品详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-side-card flex-grow-1">
+                    <div class="qq-sidebar-heading">
+                        <span>当前聊天成员</span>
+                        <span class="badge text-bg-light">{{ participants|length }}</span>
+                    </div>
+
+                    <div class="qq-member-list">
+                        {% for item in participant_cards %}
+                        <div class="qq-member-item">
+                            <div class="qq-member-avatar">{{ item.user.username|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="fw-semibold">
+                                    {{ item.user.first_name|default:item.user.username }}
+                                    {% if item.user == inquiry.seller %}<span class="qq-member-role">卖家</span>{% endif %}
+                                    {% if item.user == inquiry.buyer %}<span class="qq-member-role buyer-role">买家</span>{% endif %}
+                                </div>
+                                <div class="text-muted small">@{{ item.user.username }}</div>
+                                <div class="small mt-1">
+                                    {% if item.presence_label == "在线" %}
+                                    <span class="presence-dot presence-dot-online"></span>在线
+                                    {% else %}
+                                    <span class="presence-dot presence-dot-offline"></span>离线
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

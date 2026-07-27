@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="商品占位图">
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#127cde"/>
+      <stop offset="100%" stop-color="#34c7a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="220" cy="180" r="64" fill="rgba(255,255,255,0.25)"/>
+  <path d="M130 420l120-120 85 85 135-150 200 185H130z" fill="rgba(255,255,255,0.28)"/>
+  <rect x="120" y="455" width="250" height="18" rx="9" fill="rgba(255,255,255,0.42)"/>
+  <rect x="120" y="490" width="190" height="18" rx="9" fill="rgba(255,255,255,0.24)"/>
+  <text x="120" y="120" fill="#ffffff" font-family="Arial, sans-serif" font-size="40" font-weight="700">校园闲置</text>
+  <text x="120" y="165" fill="rgba(255,255,255,0.88)" font-family="Arial, sans-serif" font-size="24">学生二手交易平台</text>
+</svg>

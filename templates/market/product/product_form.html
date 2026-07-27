@@ -1,0 +1,49 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="auth-card">
+                    <div class="mb-4">
+                        <p class="eyebrow mb-2">商品管理</p>
+                        <h1 class="h3 mb-2">{{ page_title }}</h1>
+                        <p class="text-muted mb-0">请尽量填写清晰标题、真实描述、准确成色，以及方便交易的校内地点。</p>
+                    </div>
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in form %}
+                            <div class="{% if field.name == 'description' or field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% for error in form.non_field_errors %}
+                        <div class="text-danger small mt-3">{{ error }}</div>
+                        {% endfor %}
+                        <div class="d-flex gap-3 mt-4 flex-wrap">
+                            <button type="submit" class="btn btn-primary px-4">{{ submit_text }}</button>
+                            {% if product %}
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-secondary px-4">返回详情</a>
+                            {% else %}
+                            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4">返回列表</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

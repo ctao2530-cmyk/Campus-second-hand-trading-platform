@@ -1,0 +1,37 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("products/", views.product_list_view, name="product_list"),
+    path("products/new/", views.product_create_view, name="product_create"),
+    path("products/<int:product_id>/", views.product_detail_view, name="product_detail"),
+    path("products/<int:product_id>/favorite/", views.toggle_favorite_view, name="toggle_favorite"),
+    path("products/<int:product_id>/inquiry/", views.create_inquiry_view, name="create_inquiry"),
+    path("inquiries/<int:inquiry_id>/", views.inquiry_chat_view, name="inquiry_chat"),
+    path("inquiries/<int:inquiry_id>/send/", views.send_inquiry_message_view, name="send_inquiry_message"),
+    path("products/<int:product_id>/trade/", views.create_trade_order_view, name="create_trade_order"),
+    path("products/<int:product_id>/edit/", views.product_update_view, name="product_update"),
+    path("products/<int:product_id>/toggle-listing/", views.toggle_product_listing_view, name="toggle_product_listing"),
+    path("products/<int:product_id>/delete/", views.product_delete_view, name="product_delete"),
+    path("my-products/", views.my_products_view, name="my_products"),
+    path("my-favorites/", views.my_favorites_view, name="my_favorites"),
+    path("my-inquiries/", views.my_inquiries_view, name="my_inquiries"),
+    path("friends/", views.friends_view, name="friends"),
+    path("friends/request/", views.send_friend_request_view, name="send_friend_request"),
+    path("friends/<int:friendship_id>/accept/", views.accept_friend_request_view, name="accept_friend_request"),
+    path("friends/<int:friendship_id>/decline/", views.decline_friend_request_view, name="decline_friend_request"),
+    path("friends/<int:friendship_id>/remove/", views.remove_friend_view, name="remove_friend"),
+    path("friends/hidden-mode/", views.toggle_hidden_mode_view, name="toggle_hidden_mode"),
+    path("my-trades/", views.my_trades_view, name="my_trades"),
+    path("trades/<int:order_id>/confirm/", views.confirm_trade_order_view, name="confirm_trade_order"),
+    path("trades/<int:order_id>/reject/", views.reject_trade_order_view, name="reject_trade_order"),
+    path("trades/<int:order_id>/complete/", views.complete_trade_order_view, name="complete_trade_order"),
+    path("trades/<int:order_id>/cancel/", views.cancel_trade_order_view, name="cancel_trade_order"),
+    path("register/", views.register_view, name="register"),
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+    path("profile/", views.profile_view, name="profile"),
+    path("profile/edit/", views.edit_profile_view, name="edit_profile"),
+]

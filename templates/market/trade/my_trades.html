@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}我的交易 | 校园二手交易平台{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="eyebrow mb-2">交易中心</p>
+                <h1 class="h2 mb-0">我的交易记录</h1>
+            </div>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-primary rounded-pill px-4">继续浏览商品</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">我是买家</p>
+                        <h2 class="h4 mb-0">我发起的交易请求</h2>
+                    </div>
+                    {% if as_buyer %}
+                    <div class="dashboard-list">
+                        {% for order in as_buyer %}
+                        <div class="dashboard-item">
+                            <div>
+                                <strong>{{ order.product.card_display_title }}</strong>
+                                <div class="text-muted small">卖家：{{ order.seller.first_name|default:order.seller.username }} | {{ order.created_at|date:"Y-m-d H:i" }}</div>
+                                <div class="text-muted small mt-1">{{ order.note|default:"暂无交易备注。" }}</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                <span class="status-mini">{{ order.get_status_display }}</span>
+                                {% if order.status != "completed" and order.status != "cancelled" %}
+                                <form method="post" action="{% url 'cancel_trade_order' order.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">取消交易</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">你还没有发起任何交易请求。</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="dashboard-section h-100">
+                    <div class="section-heading mb-3">
+                        <p class="eyebrow mb-2">我是卖家</p>
+                        <h2 class="h4 mb-0">买家发给我的交易请求</h2>
+                    </div>
+                    {% if as_seller %}
+                    <div class="dashboard-list">
+                        {% for order in as_seller %}
+                        <div class="dashboard-item">
+                            <div>
+                                <strong>{{ order.product.card_display_title }}</strong>
+                                <div class="text-muted small">买家：{{ order.buyer.first_name|default:order.buyer.username }} | {{ order.created_at|date:"Y-m-d H:i" }}</div>
+                                <div class="text-muted small mt-1">{{ order.note|default:"暂无交易备注。" }}</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                <span class="status-mini">{{ order.get_status_display }}</span>
+                                {% if order.status == "pending" %}
+                                <form method="post" action="{% url 'confirm_trade_order' order.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">接受</button>
+                                </form>
+                                <form method="post" action="{% url 'reject_trade_order' order.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">拒绝</button>
+                                </form>
+                                {% endif %}
+                                {% if order.status == "confirmed" %}
+                                <form method="post" action="{% url 'complete_trade_order' order.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill">标记已售出</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">暂时还没有买家向你发起交易请求。</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
